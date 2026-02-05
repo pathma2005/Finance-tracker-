@@ -8,54 +8,56 @@ import AddIncomeModal from "../Components/AddIncomeModal";
 import TransactionSearch from "../Components/TransactionSearch";
 import "./Dashboard2.css";
 
+const DASHBOARD_KEYS = {
+  transactions: "transactions", // ✅ SAME KEY AS Dashboard.js
+};
+
 function Dashboard2() {
   const [transactions, setTransactions] = useState([]);
   const [openIncome, setOpenIncome] = useState(false);
   const [openExpense, setOpenExpense] = useState(false);
 
   useEffect(() => {
-    const data = JSON.parse(localStorage.getItem("transactions")) || [];
+    const data =
+      JSON.parse(localStorage.getItem(DASHBOARD_KEYS.transactions)) || [];
     setTransactions(data);
   }, []);
 
-
-  const saveTransactions = (data) => {
-    localStorage.setItem("transactions", JSON.stringify(data));
-    setTransactions(data);
-  };
-
+  useEffect(() => {
+    localStorage.setItem(
+      DASHBOARD_KEYS.transactions,
+      JSON.stringify(transactions)
+    );
+  }, [transactions]);
 
   const addIncome = (values) => {
-    const newData = [
-      ...transactions,
-      {
-        ...values,
-        type: "income",
-        date: values.date.format("YYYY-MM-DD"),
-      },
-    ];
-    saveTransactions(newData);
+    const newTransaction = {
+      ...values,
+      type: "income",
+      amount: Number(values.amount),
+      date: values.date.format("YYYY-MM-DD"),
+    };
+
+    setTransactions((prev) => [...prev, newTransaction]);
     setOpenIncome(false);
   };
 
   const addExpense = (values) => {
-    const newData = [
-      ...transactions,
-      {
-        ...values,
-        type: "expense",
-        date: values.date.format("YYYY-MM-DD"),
-      },
-    ];
-    saveTransactions(newData);
+    const newTransaction = {
+      ...values,
+      type: "expense",
+      amount: Number(values.amount),
+      date: values.date.format("YYYY-MM-DD"),
+    };
+
+    setTransactions((prev) => [...prev, newTransaction]);
     setOpenExpense(false);
   };
 
   const resetBalance = () => {
-    localStorage.removeItem("transactions");
+    localStorage.removeItem(DASHBOARD_KEYS.transactions);
     setTransactions([]);
   };
-
 
   const income = transactions
     .filter((t) => t.type === "income")
@@ -67,12 +69,11 @@ function Dashboard2() {
 
   const balance = income - expenses;
 
-
   let runningBalance = 0;
   const lineData = transactions.map((t) => {
-    runningBalance += t.type === "income"
-      ? Number(t.amount)
-      : -Number(t.amount);
+    runningBalance +=
+      t.type === "income" ? Number(t.amount) : -Number(t.amount);
+
     return {
       month: moment(t.date).format("MMM YYYY"),
       balance: runningBalance,
@@ -87,7 +88,6 @@ function Dashboard2() {
     height: 280,
     point: { size: 4 },
   };
-
 
   const pieData = transactions
     .filter((t) => t.type === "expense")
@@ -109,7 +109,13 @@ function Dashboard2() {
   const exportToCsv = () => {
     const csvContent = [
       ["Name", "Type", "Date", "Amount", "Tag"],
-      ...transactions.map((t) => [t.name, t.type, t.date, t.amount, t.tag]),
+      ...transactions.map((t) => [
+        t.name,
+        t.type,
+        t.date,
+        t.amount,
+        t.tag,
+      ]),
     ]
       .map((e) => e.join(","))
       .join("\n");
@@ -121,110 +127,84 @@ function Dashboard2() {
     link.click();
   };
 
-  const addTransaction = (transaction, skipSave = false) => {
-    const newData = [...transactions, transaction];
-    if (!skipSave) {
-      saveTransactions(newData);
-    } else {
-      setTransactions(newData);
-    }
-  };
-
-
-  const fetchTransactions = () => {
-    const data = JSON.parse(localStorage.getItem("transactions")) || [];
-    setTransactions(data);
-  };
-
   return (
     <>
       <Header showLeftArrow={true} />
+
       <div className="dashboard-container">
-        <div className="balance-section">
-          <Row gutter={16}>
-            <Col xs={24} sm={8}>
-              <Card className="balance-card">
-                <h3>Balance</h3>
-                <h1>₹ {balance}</h1>
-                <Button
-                  onClick={resetBalance}
-                  className="reset-btn"
-                >
-                  Reset Balance
-                </Button>
+        <Row gutter={16}>
+          <Col xs={24} sm={8}>
+            <Card className="balance-card">
+              <h3>Balance</h3>
+              <h1>₹ {balance}</h1>
+              <Button className="Balance-btn" type="primary" onClick={resetBalance}>
+                Reset Balance
+              </Button>
+            </Card>
+          </Col>
+
+          <Col xs={24} sm={8}>
+            <Card className="income-card">
+              <h3>Total Income</h3>
+              <h1>₹ {income}</h1>
+              <Button
+                className="add-income-btn"
+                type="primary"
+                onClick={() => setOpenIncome(true)}
+              >
+                Add Income
+              </Button>
+            </Card>
+          </Col>
+
+          <Col xs={24} sm={8}>
+            <Card className="expense-card">
+              <h3>Total Expenses</h3>
+              <h1>₹ {expenses}</h1>
+              <Button
+                className="add-expense-btn"
+                type="primary"
+                onClick={() => setOpenExpense(true)}
+              >
+                Add Expense
+              </Button>
+            </Card>
+          </Col>
+        </Row>
+
+        {transactions.length > 0 && (
+          <Row gutter={16} style={{ marginTop: 20 }}>
+            <Col xs={24} lg={16}>
+              <Card>
+                <h2>Balance Over Time</h2>
+                <Line {...lineConfig} />
               </Card>
             </Col>
 
-            <Col xs={24} sm={8}>
-              <Card className="income-card">
-                <h3>Total Income</h3>
-                <h1>₹ {income}</h1>
-                <Button
-                  type="primary"
-                  onClick={() => setOpenIncome(true)}
-                  className="add-income-btn"
-                >
-                  Add Income
-                </Button>
-              </Card>
-            </Col>
-
-            <Col xs={24} sm={8}>
-              <Card className="expense-card">
-                <h3>Total Expenses</h3>
-                <h1>₹ {expenses}</h1>
-                <Button
-                  type="primary"
-                 
-                  onClick={() => setOpenExpense(true)}
-                  className="add-expense-btn"
-                >
-                  Add Expense
-                </Button>
+            <Col xs={24} lg={8}>
+              <Card>
+                <h2>Expense Distribution</h2>
+                <Pie {...pieConfig} />
               </Card>
             </Col>
           </Row>
-        </div>
-
-        {transactions.length > 0 && (
-          <div className="charts-section">
-            <Row gutter={16}>
-              <Col xs={24} lg={16}>
-                <Card className="chart-card">
-                  <h2>Balance Over Time</h2>
-                  <Line {...lineConfig} />
-                </Card>
-              </Col>
-
-              <Col xs={24} lg={8}>
-                <Card className="chart-card">
-                  <h2>Expense Distribution</h2>
-                  <Pie {...pieConfig} />
-                </Card>
-              </Col>
-            </Row>
-          </div>
         )}
 
         <AddIncomeModal
           open={openIncome}
           onCancel={() => setOpenIncome(false)}
           onFinish={addIncome}
-          onDelete={resetBalance}
         />
 
         <AddExpenseModal
           open={openExpense}
           onCancel={() => setOpenExpense(false)}
           onFinish={addExpense}
-          onDelete={resetBalance}
         />
 
         <TransactionSearch
           transactions={transactions}
           exportToCsv={exportToCsv}
-          addTransaction={addTransaction}
-          fetchTransactions={fetchTransactions}
         />
       </div>
     </>

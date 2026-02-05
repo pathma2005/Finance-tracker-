@@ -1,13 +1,17 @@
 .blue-text {
   color: var(--theme);
 }
+
+/* Wrapper */
 .wrapper {
+  min-height: calc(100vh - 60px);
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 100vw;
-  height: 90vh;
+  padding: 20px;
 }
+
+/* Signup container */
 .signup-signin-container {
   width: 30vw;
   min-width: 400px;
@@ -16,10 +20,12 @@
   padding: 2rem;
 }
 
+/* Inputs */
 .input-wrapper {
   margin: 1rem 0rem;
   width: 100%;
 }
+
 .input-wrapper p {
   margin-bottom: 0px;
   color: #000;
@@ -50,6 +56,7 @@
   transition: all 0.3s;
 }
 
+/* Buttons */
 .btn {
   color: var(--theme);
   text-align: center;
@@ -83,6 +90,7 @@
   transition: all 0.3s;
 }
 
+/* Input flex */
 .input-flex {
   display: flex;
   justify-content: flex-start;
@@ -104,6 +112,7 @@
   outline: none;
 }
 
+/* Select */
 .select-input {
   width: 30%;
   margin-right: 10;
@@ -125,6 +134,7 @@
   border: 0px solid #fff !important;
 }
 
+/* Table */
 .my-table {
   box-shadow: 0px 0px 30px 8px rgba(227, 227, 227, 0.75);
   border-radius: 0.5rem !important;
@@ -135,6 +145,47 @@
 .dashboard-container {
   padding-bottom: 1rem;
 }
+
+/* Tablet */
+@media (max-width: 768px) {
+  .wrapper {
+    padding: 16px;
+  }
+
+  .signup-signin-container {
+    width: 90%;
+    min-width: unset;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .wrapper {
+    padding: 12px;
+  }
+
+  .signup-signin-container {
+    width: 100%;
+    max-width: 340px;
+    padding: 16px !important;
+  }
+
+  h1, h2 {
+    font-size: 20px;
+  }
+
+  input {
+    height: 40px;
+    font-size: 14px;
+  }
+
+  button {
+    height: 40px;
+    font-size: 14px;
+  }
+}
+
+
 
 
 

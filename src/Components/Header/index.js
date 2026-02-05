@@ -38,7 +38,7 @@ function Header({ showLogout = true, showArrow = false, showLeftArrow = false })
     <div className="navbar">
       {showLeftArrow && (
         <FaArrowLeftLong
-          className="left-arrow-icon"
+          className="left-arrow-icon" title="Back"
           onClick={() => navigate("/dashboard")}
         />
       )}
@@ -91,6 +91,12 @@ function Header({ showLogout = true, showArrow = false, showLeftArrow = false })
 }
 
 export default Header;
+
+
+
+
+
+
 
 
 
