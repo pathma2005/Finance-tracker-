@@ -16,6 +16,9 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
-provider.setCustomParameters({ prompt: 'consent' });
-export { db, auth, provider,doc, setDoc };
+// Optional: forces account chooser / consent prompt.
+// (Does not affect sign-in mechanics.)
+provider.setCustomParameters({ prompt: "select_account" });
+
+export { db, auth, provider, doc, setDoc };
 
